@@ -2,59 +2,29 @@ module text.test (test)
 
 import text
 import root
+import unittest
 
-type Py => Int = "int"
-type Py => Str = "str"
-type Py => Bool = "bool"
-type Py => Tuple2 a b = "tuple" a b
-type Py => List a = "list" a
-
--------------------------------------------------------------------------------
--- Test suite functions
-
-source Py from "text-test.py" ("testEqual", "printMsg", "printResult")
-testEqual
-    :: Str -- description of the test
-    -> a
-    -> a
-    -> (Int, Int) -- total number of tests and total fails
-    -> (Int, Int)
-printMsg :: Str -> a -> a
-printResult :: (Int, Int) -> (Int, Int)
-
-testGroup
-    :: Str
-    -> ((Int, Int) -> (Int, Int))
-    -> (Int, Int)
-    -> (Int, Int)
-testGroup msg tests = tests . printMsg msg
-
-passed :: (Int, Int) -> Bool
-passed t = 0 == (.0 t)
-
-test = runTests (0,0)
+test = suite runTests
 
 -------------------------------------------------------------------------------
 -- Test suite
 
-runTests :: (Int, Int) -> Bool
+runTests :: Test
 runTests =
-  ( passed
-  . printResult
-  . testGroup "Padding" testPadding
-  . testGroup "Replace" testReplace
-  . testGroup "Trim" testTrim
-  . testGroup "Case" testCase
-  . testGroup "Search" testSearch
-  . testGroup "Query" testQuery
-  . testGroup "Composition" testComposition
-  . testGroup "Decomposition" testDecomposition
+  ( group "Padding" testPadding
+  . group "Replace" testReplace
+  . group "Trim" testTrim
+  . group "Case" testCase
+  . group "Search" testSearch
+  . group "Query" testQuery
+  . group "Composition" testComposition
+  . group "Decomposition" testDecomposition
   )
 
 -------------------------------------------------------------------------------
 -- Decomposition
 
-testDecomposition :: (Int, Int) -> (Int, Int)
+testDecomposition :: Test
 testDecomposition =
   ( testEqual "split comma" (split "," "a,b,c") ["a","b","c"]
   . testEqual "split no match" (split "," "abc") ["abc"]
@@ -70,7 +40,7 @@ testDecomposition =
 -------------------------------------------------------------------------------
 -- Composition
 
-testComposition :: (Int, Int) -> (Int, Int)
+testComposition :: Test
 testComposition =
   ( testEqual "join comma" (join "," ["a","b","c"]) "a,b,c"
   . testEqual "join empty sep" (join "" ["a","b","c"]) "abc"
@@ -82,7 +52,7 @@ testComposition =
 -------------------------------------------------------------------------------
 -- Query
 
-testQuery :: (Int, Int) -> (Int, Int)
+testQuery :: Test
 testQuery =
   ( testEqual "isBlank empty" (isBlank "") True
   . testEqual "isBlank spaces" (isBlank "  ") True
@@ -93,7 +63,7 @@ testQuery =
 -------------------------------------------------------------------------------
 -- Search
 
-testSearch :: (Int, Int) -> (Int, Int)
+testSearch :: Test
 testSearch =
   ( testEqual "contains found" (contains "bc" "abcd") True
   . testEqual "contains not found" (contains "xy" "abcd") False
@@ -107,7 +77,7 @@ testSearch =
 -------------------------------------------------------------------------------
 -- Case
 
-testCase :: (Int, Int) -> (Int, Int)
+testCase :: Test
 testCase =
   ( testEqual "toUpper" (toUpper "hello") "HELLO"
   . testEqual "toLower" (toLower "HELLO") "hello"
@@ -118,7 +88,7 @@ testCase =
 -------------------------------------------------------------------------------
 -- Trim
 
-testTrim :: (Int, Int) -> (Int, Int)
+testTrim :: Test
 testTrim =
   ( testEqual "trim both" (trim "  hi  ") "hi"
   . testEqual "trim none" (trim "hi") "hi"
@@ -129,7 +99,7 @@ testTrim =
 -------------------------------------------------------------------------------
 -- Replace
 
-testReplace :: (Int, Int) -> (Int, Int)
+testReplace :: Test
 testReplace =
   ( testEqual "replace first" (replace "old" "new" "old old") "new old"
   . testEqual "replaceAll" (replaceAll "old" "new" "old old") "new new"
@@ -139,7 +109,7 @@ testReplace =
 -------------------------------------------------------------------------------
 -- Padding
 
-testPadding :: (Int, Int) -> (Int, Int)
+testPadding :: Test
 testPadding =
   ( testEqual "padLeft" (padLeft 5 "0" "42") "00042"
   . testEqual "padLeft no pad" (padLeft 2 "0" "42") "42"
